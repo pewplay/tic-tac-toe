@@ -346,7 +346,7 @@
     S.round = snap.round; S.scores = snap.scores.slice(); S.draws = snap.draws;
     S.streaks = snap.streaks.slice(); S.board = snap.board.slice();
     S.xSlot = snap.xSlot; S.starter = snap.starter; S.turn = snap.turn;
-    S.phase = snap.phase; S.winLine = snap.winLine; S.lastMove = snap.lastMove;
+    S.phase = snap.phase; S.winLine = snap.winLine || null; S.lastMove = snap.lastMove;
     S.roundWinner = snap.roundWinner; S.over = snap.over; S.winner = snap.winner;
     var moves = S.board.filter(function (v) { return v >= 0; }).length;
     if (moves > prevMoves && S.lastMove >= 0) {
@@ -358,9 +358,9 @@
       else if (S.roundWinner === mySlot) sWin(); else sLose();
     }
     if (S.phase === 'play') resultEl.textContent = '';
+    if (!snap.over && panelOpen && againMe) hidePanel();   // rematch started: close before updateUI, else cells stay disabled
     updateUI();
     if (snap.over && !wasOver) after(1.1, matchOver);
-    if (!snap.over && panelOpen && againMe) hidePanel();   // rematch started
     if (!snap.over) { againMe = false; againPeer = false; }
   }
   function requestRematch() {
