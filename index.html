@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#f6ecd7">
   <title>Tic Tac Toe</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -11,20 +11,22 @@
 </head>
 <body>
   <!-- Original PewPlay marks, drawn as SVG symbols and reused everywhere.
-       X is a coral cross, O is a teal ring: shape and colour both differ. -->
+       X is a coral marker cross, O is a teal marker ring on paper:
+       shape and colour both differ. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-x" viewBox="0 0 100 100">
-        <path d="M22 22 L78 78 M78 22 L22 78" fill="none" stroke="#ef5b3a" stroke-width="17" stroke-linecap="round"/>
+        <path d="M22 22 L78 78 M78 22 L22 78" fill="none" stroke="#e04e2e" stroke-width="17" stroke-linecap="round"/>
         <path d="M22 22 L78 78 M78 22 L22 78" fill="none" stroke="#ffb59f" stroke-width="6" stroke-linecap="round"/>
       </symbol>
       <symbol id="i-o" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="31" fill="none" stroke="#2ea8a0" stroke-width="17"/>
-        <circle cx="50" cy="50" r="31" fill="none" stroke="#9fe3dc" stroke-width="6" stroke-dasharray="10 14" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#1f8a80" stroke-width="17"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#8fd8d0" stroke-width="6" stroke-dasharray="10 14" stroke-linecap="round"/>
       </symbol>
       <symbol id="i-board" viewBox="0 0 100 100">
-        <rect x="4" y="4" width="92" height="92" rx="14" fill="#241b4d"/>
-        <path d="M36 12 V88 M64 12 V88 M12 36 H88 M12 64 H88" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
+        <rect x="4" y="4" width="92" height="92" rx="10" fill="#fffaf0"/>
+        <rect x="4" y="4" width="92" height="92" rx="10" fill="none" stroke="#2b3a55" stroke-width="4"/>
+        <path d="M36 10 V90 M64 10 V90 M10 36 H90 M10 64 H90" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
         <use href="#i-x" x="8" y="8" width="24" height="24"/>
         <use href="#i-o" x="40" y="40" width="20" height="20"/>
         <use href="#i-x" x="68" y="68" width="24" height="24"/>
@@ -33,11 +35,30 @@
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-score" class="chip"></span>
-      <span id="hud-round" class="chip turn"></span>
-      <span id="hud-draws" class="chip"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">vs Computer</div>
+      <div class="mode-sub" id="hud-mode-sub">First to 3 rounds</div>
     </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-side left" id="sb-side-x">
+        <div class="sb-name"><svg class="sb-mark" aria-hidden="true"><use href="#i-x"/></svg><span id="sb-name-x">You</span></div>
+        <div class="sb-score" id="sb-score-x">0</div>
+        <div class="sb-cap">ROUNDS</div>
+      </div>
+      <div class="sb-mid">
+        <span class="sb-rule">FIRST TO 3</span>
+        <span id="hud-turn"></span>
+        <span id="hud-draws"></span>
+      </div>
+      <div class="sb-side right" id="sb-side-o">
+        <div class="sb-name"><span id="sb-name-o">CPU</span><svg class="sb-mark" aria-hidden="true"><use href="#i-o"/></svg></div>
+        <div class="sb-score" id="sb-score-o">0</div>
+        <div class="sb-cap">ROUNDS</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Tic Tac Toe board">
       <p id="result" aria-live="polite"></p>
@@ -47,7 +68,10 @@
     </section>
 
     <div class="topbar">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
@@ -61,12 +85,12 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-board"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Tic Tac Toe</h1>
-            <p class="pp-start-lead">Three in a row wins the round. First to 3 rounds takes the match — the starter alternates.</p>
+            <p class="pp-start-lead">Three in a row on the paper board wins the round. First to 3 rounds takes the match — the starter alternates. Tap a square to place your mark; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><rect x="46" y="9" width="68" height="68" rx="10" fill="#161622"/><path d="M68.7 15 V71 M91.3 15 V71 M52 31.7 H108 M52 54.3 H108" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/><use href="#i-x" x="50" y="13" width="17" height="17"/><use href="#i-o" x="73" y="36" width="14" height="14"/><use href="#i-x" x="95" y="58" width="17" height="17"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#161622"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f6ecd7"/><rect x="46" y="9" width="68" height="68" rx="8" fill="#fffaf0" stroke="#2b3a55" stroke-width="3"/><path d="M68.7 13 V73 M91.3 13 V73 M50 31.7 H110 M50 54.3 H110" stroke="#2b3a55" stroke-width="3.5" stroke-linecap="round"/><use href="#i-x" x="50" y="13" width="17" height="17"/><use href="#i-o" x="73" y="36" width="14" height="14"/><use href="#i-x" x="95" y="58" width="17" height="17"/><rect x="8" y="8" width="34" height="16" rx="4" fill="#2b3a55"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Easy wanders, Normal blocks, Hard never loses. Pick your mark.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -81,15 +105,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><rect x="46" y="9" width="68" height="68" rx="10" fill="#161622"/><path d="M68.7 15 V71 M91.3 15 V71 M52 31.7 H108 M52 54.3 H108" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/><use href="#i-o" x="50" y="13" width="17" height="17"/><use href="#i-x" x="73" y="36" width="14" height="14"/><use href="#i-o" x="95" y="58" width="17" height="17"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f6ecd7"/><rect x="46" y="9" width="68" height="68" rx="8" fill="#fffaf0" stroke="#2b3a55" stroke-width="3"/><path d="M68.7 13 V73 M91.3 13 V73 M50 31.7 H110 M50 54.3 H110" stroke="#2b3a55" stroke-width="3.5" stroke-linecap="round"/><use href="#i-o" x="50" y="13" width="17" height="17"/><use href="#i-x" x="73" y="36" width="14" height="14"/><use href="#i-o" x="95" y="58" width="17" height="17"/><circle cx="24" cy="78" r="9" fill="#e04e2e"/><text x="24" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="127" y="69" width="18" height="18" rx="4" fill="#1f8a80"/><text x="136" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
-            <p class="pp-mode-text">X and O take turns on one device.</p>
+            <p class="pp-mode-text">X and O take turns tapping the same board.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><rect x="46" y="14" width="68" height="68" rx="10" fill="#161622"/><path d="M68.7 20 V76 M91.3 20 V76 M52 36.7 H108 M52 59.3 H108" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/><use href="#i-x" x="50" y="18" width="17" height="17"/><use href="#i-o" x="95" y="63" width="17" height="17"/><path d="M64 6a22 22 0 0 1 32 0M70 12a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f6ecd7"/><rect x="46" y="14" width="68" height="68" rx="8" fill="#fffaf0" stroke="#2b3a55" stroke-width="3"/><path d="M68.7 18 V78 M91.3 18 V78 M50 36.7 H110 M50 59.3 H110" stroke="#2b3a55" stroke-width="3.5" stroke-linecap="round"/><use href="#i-x" x="50" y="18" width="17" height="17"/><use href="#i-o" x="95" y="63" width="17" height="17"/><path d="M62 8a26 26 0 0 1 36 0M69 13a15 15 0 0 1 22 0" fill="none" stroke="#1f8a80" stroke-width="3.4" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match.</p>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>

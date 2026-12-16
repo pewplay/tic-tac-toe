@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Tic Tac Toe",
-  "description": "Three in a row wins the round, first to 3 rounds wins the match: play the computer, a friend on one device, or online.",
-  "about": "Tic Tac Toe is the timeless duel of X's and O's, played as a proper match. Win a round by lining up three of your marks in a row, column or diagonal; the winning line lights up gold. First to 3 round wins takes the match, and the player who starts alternates every round, so neither mark keeps the first-move edge.\n\nAgainst the computer you pick both the challenge and your mark. Easy wanders at random, Normal takes wins and blocks yours with the odd mistake, and Hard plays a perfect game that never loses — the best you can do is draw. On one device, two players take turns tapping the board. Online, you play a friend with a code or join a quick match, and marks swap for the rematch.\n\nYour match record and best round streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.",
+  "description": "Three in a row on the paper board wins the round, first to 3 rounds wins the match: play the computer, a friend on one device, or online.",
+  "about": "Tic Tac Toe is the timeless duel of X's and O's, drawn in coral and teal marker on a sheet of notebook paper (a chalkboard in dark theme) and played as a proper match. Win a round by lining up three of your marks in a row, column or diagonal; the winning line lights up gold. The big scoreboard at the top counts rounds for X and O and tints the side whose turn it is. First to 3 round wins takes the match, and the player who starts alternates every round, so neither mark keeps the first-move edge.\n\nAgainst the computer you pick both the challenge and your mark. Easy wanders at random, Normal takes wins and blocks yours with the odd mistake, and Hard plays a perfect game that never loses — the best you can do is draw. On one device, two players take turns tapping the board. Online, you play a friend with a code or join a quick match, marks swap for the rematch, and a small ping readout sits in the bottom-left corner. The red button at the top right switches to fullscreen.\n\nYour match record and best round streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.",
   "howToPlay": "Tap a square to place your mark, or press keys 1–9. Get three of your marks in a row, column or diagonal to win the round; a full board with no line is a draw. The starter alternates each round, and the first player to win 3 rounds wins the match.",
   "controls": [
     {
@@ -24,6 +24,10 @@
     {
       "input": "Esc",
       "action": "Pause"
+    },
+    {
+      "input": "Red button top-right",
+      "action": "Fullscreen on/off"
     }
   ],
   "tips": [
@@ -51,7 +55,7 @@
     },
     {
       "question": "Does it work on phones and tablets?",
-      "answer": "Yes. You simply tap the big squares, in portrait or landscape."
+      "answer": "Yes. You simply tap the big squares, in portrait or landscape; there are no extra buttons to learn."
     }
   ],
   "category": "Board",
