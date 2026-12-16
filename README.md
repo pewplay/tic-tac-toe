@@ -2,11 +2,11 @@
 
 ▶ **[Play Tic Tac Toe on PewPlay](https://www.pewplay.com/tic-tac-toe/)** — free, in your browser, no download.
 
-Three in a row wins the round, first to 3 rounds wins the match: play the computer, a friend on one device, or online.
+Three in a row on the paper board wins the round, first to 3 rounds wins the match: play the computer, a friend on one device, or online. The big scoreboard at the top counts rounds for X and O and tints the side to move; the red button top-right is fullscreen.
 
 ## How to play
 
-Tap a square to place your mark, or press keys 1–9. Get three of your marks in a row, column or diagonal to win the round; a full board with no line is a draw. The starter alternates each round, and the first player to win 3 rounds wins the match.
+Tap a square to place your mark, or press keys 1–9. Get three of your marks in a row, column or diagonal to win the round; a full board with no line is a draw. The starter alternates each round, and the first player to win 3 rounds wins the match. Online, a small ping readout sits bottom-left.
 
 | Input | Action |
 |---|---|
@@ -15,6 +15,7 @@ Tap a square to place your mark, or press keys 1–9. Get three of your marks in
 | Arrow keys | Move between squares |
 | Enter / Space | Next round after a round ends |
 | Esc | Pause |
+| Red button top-right | Fullscreen on/off |
 
 ## Run it locally
 

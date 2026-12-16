@@ -5,7 +5,11 @@
    2 players on one device, Online (common lobby, host arbitrates moves).
    First to 3 round wins takes the match; the starter alternates every
    round so neither mark keeps the first-move edge. Turn-based: no
-   realtime netcode, moves are validated by the host. */
+   realtime netcode, moves are validated by the host.
+   Zero-bar HUD on a paper board (chalkboard in dark theme): mode panel
+   top-left, big X/O rounds scoreboard top-centre with the turn side
+   tinted, red fullscreen top-right, mini ping bottom-left online
+   only. Tap a square to play: no touch buttons. */
 (function () {
   var GAME_ID = 'tic-tac-toe';
   var TARGET = 3;
@@ -14,10 +18,10 @@
   var startEl = document.getElementById('start');
   var stageEl = document.getElementById('stage');
   var overlayEl = document.getElementById('overlay');
-  var hudEl = document.getElementById('hud');
-  var hudScore = document.getElementById('hud-score');
-  var hudRound = document.getElementById('hud-round');
-  var hudDraws = document.getElementById('hud-draws');
+  var hudModeEl = document.getElementById('hud-mode');
+  var scoreEl = document.getElementById('scoreboard');
+  var pingEl = document.getElementById('ping');
+  var pingMs = document.getElementById('ping-ms');
   var resultEl = document.getElementById('result');
   var hintEl = document.getElementById('hint');
   var boardEl = document.getElementById('board');
@@ -181,11 +185,25 @@
   function updateUI() {
     if (!S) return;
     var n = names();
-    hudScore.textContent = n[0] + ' ' + symbolOf(0) + ' ' + S.scores[0] + ' — ' + S.scores[1] + ' ' + symbolOf(1) + ' ' + n[1];
-    hudRound.textContent = S.over ? 'Match over' :
+    var xSlot = S.xSlot, oSlot = 1 - S.xSlot;
+    document.getElementById('hud-mode-name').textContent =
+      mode === 'cpu' ? 'vs Computer' : mode === 'duo' ? '2 Players' : 'Online';
+    document.getElementById('hud-mode-sub').textContent =
+      mode === 'cpu' ? ['Easy', 'Normal', 'Hard'][level] + ' · you play ' + symbolOf(0)
+      : mode === 'duo' ? 'X vs O · first to ' + TARGET + ' rounds'
+      : 'You play ' + symbolOf(mySlot) + ' · first to ' + TARGET + ' rounds';
+    document.getElementById('sb-name-x').textContent = n[xSlot];
+    document.getElementById('sb-name-o').textContent = n[oSlot];
+    document.getElementById('sb-score-x').textContent = S.scores[xSlot];
+    document.getElementById('sb-score-o').textContent = S.scores[oSlot];
+    document.getElementById('sb-side-x').classList.toggle('turn', !S.over && S.phase === 'play' && S.turn === xSlot);
+    document.getElementById('sb-side-o').classList.toggle('turn', !S.over && S.phase === 'play' && S.turn === oSlot);
+    document.getElementById('hud-turn').textContent = S.over ? 'Match over' :
       S.phase === 'end' ? 'Round ' + S.round + ' over' :
       symbolOf(S.turn) + ' to move · round ' + S.round;
-    hudDraws.textContent = 'Draws ' + S.draws + ' · first to ' + TARGET;
+    document.getElementById('hud-draws').textContent = 'Draws ' + S.draws;
+    var scoreLine = n[0] + ' ' + symbolOf(0) + ' ' + S.scores[0] + ' — ' + S.scores[1] + ' ' + symbolOf(1) + ' ' + n[1];
+    scoreEl.setAttribute('aria-label', scoreLine);
     var can = myTurn();
     cells.forEach(function (cell, i) {
       var v = S.board[i];
@@ -204,7 +222,7 @@
     });
     nextBtn.classList.toggle('hidden', !(mode !== 'online' && S.phase === 'end' && !S.over));
     hintEl.textContent = hintText();
-    stageEl.setAttribute('aria-label', 'Tic Tac Toe board. ' + hudScore.textContent + '. ' + resultEl.textContent);
+    stageEl.setAttribute('aria-label', 'Tic Tac Toe board. ' + scoreLine + '. ' + resultEl.textContent);
   }
   function hintText() {
     if (!S || S.over) return '';
@@ -384,7 +402,8 @@
     stateSeq = 0; appliedSeq = 0; waitingShown = false;
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); hudModeEl.classList.remove('hidden'); scoreEl.classList.remove('hidden');
+    document.getElementById('btn-pause').classList.remove('hidden');
     hidePanel();
     resetMatch(0);                      // host is X in the first match
     resultEl.textContent = '';
@@ -439,7 +458,8 @@
     leaveOnline();
     mode = m; playing = true; paused = false;
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); hudModeEl.classList.remove('hidden'); scoreEl.classList.remove('hidden');
+    document.getElementById('btn-pause').classList.remove('hidden');
     hidePanel();
     resetMatch(m === 'cpu' ? (humanMark === 0 ? 0 : 1) : 0);
     resultEl.textContent = '';
@@ -456,7 +476,9 @@
     leaveOnline();
     playing = false; paused = false; timers = [];
     hidePanel();
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    stageEl.classList.add('hidden'); hudModeEl.classList.add('hidden'); scoreEl.classList.add('hidden');
+    pingEl.classList.add('hidden');
+    document.getElementById('btn-pause').classList.add('hidden');
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -474,7 +496,7 @@
       showPanel('Paused', 'Online matches keep going — your rival can still move.', 'Resume', hidePanel, 'Leave match', openMenu);
     } else {
       paused = true;
-      showPanel('Paused', hudScore.textContent + ' · Round ' + S.round,
+      showPanel('Paused', names()[0] + ' ' + symbolOf(0) + ' ' + S.scores[0] + ' — ' + S.scores[1] + ' ' + symbolOf(1) + ' ' + names()[1] + ' · Round ' + S.round,
         'Resume', hidePanel, 'Main menu', openMenu);
     }
   }
@@ -486,6 +508,7 @@
   nextBtn.addEventListener('click', function () { nextBtn.blur(); sClick(); nextRound(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (fsElement()) return;   // Esc leaves fullscreen, no pause
       if (panelOpen && paused) { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
       return;
@@ -539,6 +562,54 @@
   soundBtn.addEventListener('click', function (e) { e.currentTarget.blur(); muted = !muted; store('muted', muted ? '1' : '0'); syncSound(); if (!muted) sClick(); });
   syncSound(); updateRecord();
 
+  /* fullscreen: red button inside the game, also in the menu.
+     iPhone Safari has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = document.getElementById('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
+  /* mini ping bottom-left, online only; relay shown honestly */
+  var pingAt = 0;
+  function syncPing(now) {
+    if (!playing || mode !== 'online' || !room) { pingEl.classList.add('hidden'); return; }
+    pingEl.classList.remove('hidden');
+    if (now - pingAt < 2000 || !room.netStats) return;
+    pingAt = now;
+    try {
+      room.netStats().then(function (st) {
+        if (!playing || mode !== 'online') return;
+        if (st && st.rtt != null) {
+          pingMs.textContent = st.rtt + ' ms';
+          pingEl.className = st.rtt <= 100 ? '' : st.rtt <= 200 ? 'warn' : 'bad';
+        } else {
+          pingMs.textContent = 'relay';
+          pingEl.className = 'warn';
+        }
+      }).catch(function () { /* keep last reading */ });
+    } catch (err) { /* keep last reading */ }
+  }
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       hiddenSince = performance.now();
@@ -551,6 +622,7 @@
   var last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
+    syncPing(now);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (playing && (!paused || mode === 'online')) {
       for (var i = timers.length - 1; i >= 0; i--) {

@@ -56,8 +56,8 @@ function logErr(s) { errCount++; if (logs.length < 25) logs.push(s); }
   const dom = p => p.evaluate(() => {
     const cells = [...document.querySelectorAll('#board .cell')];
     return {
-      score: document.getElementById('hud-score').textContent,
-      round: document.getElementById('hud-round').textContent,
+      score: document.getElementById('scoreboard').getAttribute('aria-label'),
+      round: document.getElementById('hud-turn').textContent,
       draws: document.getElementById('hud-draws').textContent,
       result: document.getElementById('result').textContent,
       hint: document.getElementById('hint').textContent,
