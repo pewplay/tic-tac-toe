@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Tic Tac Toe",
-  "description": "Three in a row on the paper board wins the round, first to 3 rounds wins the match: play the computer, a friend on one device, or online.",
-  "about": "Tic Tac Toe is the timeless duel of X's and O's, drawn in coral and teal marker on a sheet of notebook paper (a chalkboard in dark theme) and played as a proper match. Win a round by lining up three of your marks in a row, column or diagonal; the winning line lights up gold. The big scoreboard at the top counts rounds for X and O and tints the side whose turn it is. First to 3 round wins takes the match, and the player who starts alternates every round, so neither mark keeps the first-move edge.\n\nAgainst the computer you pick both the challenge and your mark. Easy wanders at random, Normal takes wins and blocks yours with the odd mistake, and Hard plays a perfect game that never loses — the best you can do is draw. On one device, two players take turns tapping the board. Online, you play a friend with a code or join a quick match, marks swap for the rematch, and a small ping readout sits in the bottom-left corner. The red button at the top right switches to fullscreen.\n\nYour match record and best round streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.",
-  "howToPlay": "Tap a square to place your mark, or press keys 1–9. Get three of your marks in a row, column or diagonal to win the round; a full board with no line is a draw. The starter alternates each round, and the first player to win 3 rounds wins the match.",
+  "seoTitle": "Tic Tac Toe: Free 2 Player Noughts and Crosses",
+  "description": "Tic Tac Toe is free to play online: win three rounds against the computer, a friend on one device or a rival joined with a code.",
+  "about": "Tic Tac Toe is the timeless duel of X's and O's, drawn in coral and teal marker and played as a proper match. Win a round by lining up three of your marks in a row, column or diagonal; the winning line lights up gold. The big scoreboard at the top counts rounds for X and O and tints the side whose turn it is. First to 3 round wins takes the match, and the player who starts alternates every round, so neither mark keeps the first-move edge.\n\nAgainst the computer you pick both the challenge and your mark. Easy wanders at random, Normal takes wins and blocks yours with the odd mistake, and Hard plays a perfect game that never loses — the best you can do is draw. On one device, two players take turns tapping the board. Online, you play a friend with a code or join a quick match, and marks swap for the rematch.\n\nYour match record and best round streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.",
+  "howToPlay": "The goal of Tic Tac Toe is to line up three of your marks before your opponent does. Tap or click an empty square, or press keys 1 to 9, to place your X or O. A line can be a row, a column or a diagonal. If the board fills with no line, the round is a draw.\n\nThe starting player alternates every round, and the first to win three rounds takes the match. Against the computer, choose your mark and difficulty: Easy plays at random, Normal takes wins and blocks yours with the odd mistake, and Hard never loses. Two people can also share one device, or play online with a code or quick match, where marks swap for a rematch.",
   "controls": [
     {
       "input": "Click / Tap a square",
@@ -37,6 +38,10 @@
     "Against Hard, a draw is a win: it never makes a mistake."
   ],
   "faq": [
+    {
+      "question": "How do you win at Tic Tac Toe?",
+      "answer": "Get three marks in a straight line. Taking the centre or a corner helps, and a fork that creates two threats at once leaves your rival able to block only one."
+    },
     {
       "question": "Is Tic Tac Toe free to play?",
       "answer": "Yes. It is completely free and runs in your browser with no download or sign-up."
